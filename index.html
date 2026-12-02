@@ -6,13 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <meta name="title" content="Scaling Event-Based Deblurring Supervision via Event-Guided Reblurring">
+  <meta name="description" content="ReBlurED is an event-conditioned diffusion framework that learns target-domain blur from real triplets and replaces the blurry observations of external sharp-event pairs to scale event-based deblurring supervision.">
   <meta name="author" content="Yuhwan Jeong, Hoonhee Cho, Kuk-Jin Yoon">
   <meta name="robots" content="index, follow">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Visual Intelligence Lab, KAIST">
   <meta property="og:title" content="Scaling Event-Based Deblurring Supervision via Event-Guided Reblurring">
+  <meta property="og:description" content="ReBlurED learns target-domain blur from real triplets and replaces the blurry observations of external sharp-event pairs to scale event-based deblurring supervision.">
   <meta property="og:url" content="https://reblured.github.io/">
+  <meta property="og:image" content="https://reblured.github.io/static/images/teaser.png">
 
   <meta name="citation_title" content="Scaling Event-Based Deblurring Supervision via Event-Guided Reblurring">
   <meta name="citation_author" content="Yuhwan Jeong">
@@ -26,9 +29,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
 </head>
 
 <body>
@@ -55,12 +62,504 @@
                     Lab</a><br>AAAI 2027</span>
                 <span class="eql-cntrb"><small><br><sup>*</sup>Indicates Equal Contribution</small></span>
               </div>
+
+              <div class="column has-text-centered">
+                <div class="publication-links">
+                  <span class="link-block">
+                    <a class="external-link button is-normal is-rounded is-dark" disabled aria-disabled="true"
+                      title="Coming soon">
+                      <span class="icon">
+                        <i class="ai ai-arxiv"></i>
+                      </span>
+                      <span>arXiv (Coming soon)</span>
+                    </a>
+                  </span>
+
+                  <span class="link-block">
+                    <a class="external-link button is-normal is-rounded is-dark" disabled aria-disabled="true"
+                      title="Coming soon">
+                      <span class="icon">
+                        <i class="fab fa-github"></i>
+                      </span>
+                      <span>Code (Coming soon)</span>
+                    </a>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Key Insight -->
+    <section class="section teaser" id="key-insight">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered"> Key Insight </h2>
+        <figure>
+          <div class="image"> <img src="static/images/teaser.png"
+              alt="PSNR difference relative to target-only training when source data with real blur or ReBlurED blur are added"
+              style="width: 100%; height: auto;"> </div>
+          <figcaption class="content teaser-caption">
+            <p> <strong>Cross-domain reblurring.</strong> External event-based deblurring datasets provide useful scene
+              and motion diversity, but their blurry observations reflect source-specific capture processes. ReBlurED
+              preserves their sharp images and event streams and replaces only the blurry observations with blur learned
+              from the target domain. The plot shows the PSNR difference of EFNet relative to target-only training when
+              source data are added: using source-domain real-blur observations provides limited or inconsistent
+              benefits, whereas replacing them with ReBlurED-generated blur consistently improves target-domain
+              deblurring. </p>
+          </figcaption>
+        </figure>
+      </div>
+    </section> <!-- End Key Insight -->
+
+    <!-- Paper abstract -->
+    <section class="section hero is-light">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-four-fifths">
+            <h2 class="title is-3">Abstract</h2>
+            <div class="content has-text-justified">
+              <p>
+                Event-based motion deblurring datasets, particularly those containing real motion blur, remain limited
+                in scale and difficult to expand due to the need for dedicated, synchronized data acquisition. Pooling
+                existing datasets is a straightforward way to increase supervision, but source-specific event statistics
+                and blur formation may limit the effectiveness of their blurry observations for a fixed target-domain
+                task. We propose ReBlurED, a target-trained event-conditioned diffusion framework that learns the
+                target-domain conditional blur distribution from real target triplets. Given external sharp-event pairs,
+                ReBlurED preserves their scene and motion content while replacing the corresponding source blurry
+                observations with target-calibrated samples. Blur Kernel Guidance incorporates spatially varying event
+                cues into the diffusion process. Once trained, a single ReBlurED model can reblur pairs from multiple
+                external datasets without source blurry observations or per-source retraining, while event-window
+                variation produces multiple blur extents from each sharp image. ReBlurED consistently improves
+                performance across four deblurring backbones, demonstrating the effectiveness of target-calibrated
+                blurry-observation replacement for reusing external sharp-event data.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End paper abstract -->
+
+    <!-- Method Overview -->
+    <section class="section method-overview" id="method">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered"> Method Overview </h2>
+        <figure class="method-figure">
+          <div class="image"> <img src="static/images/arch.png"
+              alt="Overview of ReBlurED: Stage 1 event-conditioned reblurring and Stage 2 Blur Kernel Guidance"
+              style="width: 100%; height: auto;" loading="lazy"> </div>
+          <figcaption class="content figure-caption">
+            <p> <strong>Overall framework.</strong> ReBlurED is an event-conditioned diffusion model trained on real
+              blur-sharp-event triplets of the target dataset, which generates blurry observations conditioned on a
+              sharp image and its paired event stream. (a) Stage 1 trains a UNet backbone on real target triplets to
+              model the target-domain conditional blur distribution. (b) Stage 2 freezes this backbone and learns the
+              Blur Kernel Guidance (BKG) module, which adds spatially varying feature aggregation and event-dependent
+              residual modulation. </p>
+          </figcaption>
+        </figure>
+        <div class="method-subsection">
+          <h3 class="title is-4 has-text-centered"> Blur Kernel Guidance </h3>
+          <figure class="method-figure">
+            <div class="image"> <img src="static/images/bkg.png"
+                alt="Blur Kernel Guidance module with Local Kernel Aggregation and Event-conditioned Blur Gating"
+                style="width: 100%; height: auto;" loading="lazy"> </div>
+            <figcaption class="content figure-caption">
+              <p> <strong>Blur Kernel Guidance module.</strong> At each scale <i>&ell;</i>, the BKG encoder extracts
+                <i>F</i><sup><i>&ell;</i></sup> and predicts spatially varying kernels that aggregate local patches from
+                the resolution-matched conditioning feature (Local Kernel Aggregation, LKA). An event-only gating weight
+                then modulates the resulting residual <i>r</i><sup><i>&ell;</i></sup> (Event-conditioned Blur Gating,
+                EBG) before it is injected into the frozen diffusion UNet. </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section> <!-- End Method Overview -->
+
+    <!-- Key Results -->
+    <section class="section hero is-light" id="results">
+      <div class="container is-max-desktop">
+
+        <h2 class="title is-3 has-text-centered">
+          Blur Synthesis Results
+        </h2>
+
+        <p class="content has-text-centered results-intro">
+          ReBlurED learns target-domain blur from real triplets and conditions it directly on events, producing
+          spatially varying blur that closely matches the real blurry observations.
+        </p>
+
+        <figure class="method-figure">
+          <div class="image"> <img src="static/images/qual_blur_revd.png"
+              alt="Qualitative comparison of blur synthesis results on REVD"
+              style="width: 100%; height: auto;" loading="lazy"> </div>
+          <figcaption class="content figure-caption">
+            <p> <strong>Qualitative comparison of blur synthesis results on REVD.</strong> (a) Input events and (b)
+              corresponding real blurry images. Blur synthesized by (c) ReBlurED (Ours), (d) ID-Blau, and (e) RSBlur.
+              (f) Input sharp image. (g-j) Zoomed-in views of the red boxes in (b-e). </p>
+          </figcaption>
+        </figure>
+
+        <div class="impact-table-wrap">
+          <table class="impact-table">
+            <thead>
+              <tr>
+                <th class="t-method">Blur</th>
+                <th>FID &darr;</th>
+                <th>KID (&times;10<sup>-3</sup>) &darr;</th>
+                <th>LPIPS &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="t-method">Sharp <span class="t-sub">(no blur)</span></td>
+                <td>53.82</td>
+                <td>22.44</td>
+                <td>0.1936</td>
+              </tr>
+              <tr>
+                <td class="t-method">RSBlur</td>
+                <td>29.84</td>
+                <td>10.78</td>
+                <td>0.0906</td>
+              </tr>
+              <tr>
+                <td class="t-method">ID-Blau</td>
+                <td>16.44</td>
+                <td>4.54</td>
+                <td>0.1074</td>
+              </tr>
+              <tr class="t-ours">
+                <td class="t-method">ReBlurED <span class="t-sub">(Ours)</span></td>
+                <td>16.04</td>
+                <td>2.51</td>
+                <td>0.0850</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="content figure-caption">
+          Blur synthesis quality on REVD, measured against the withheld real blurry observations. Lower is better.
+        </p>
+
+        <figure class="method-figure">
+          <div class="image"> <img src="static/images/qual_blur_eventaid.png"
+              alt="Qualitative comparison of blur synthesis results on EventAid"
+              style="width: 100%; height: auto;" loading="lazy"> </div>
+          <figcaption class="content figure-caption">
+            <p> <strong>Qualitative comparison of blur synthesis results on EventAid.</strong> (a) Input events and
+              (b) corresponding real blurry images. Blur synthesized by (c) ReBlurED, (d) ID-Blau, and (e) RSBlur. (f)
+              Input sharp image. (g-j) Zoomed-in views of the red boxes in (b-e). </p>
+          </figcaption>
+        </figure>
+
+        <div class="method-subsection">
+          <h3 class="title is-4 has-text-centered"> Blur Variation via Event-Window Duration </h3>
+          <figure class="method-figure">
+            <div class="image"> <img src="static/images/event_window.png"
+                alt="Blur synthesized from the same sharp image with event windows of different lengths"
+                style="width: 100%; height: auto;" loading="lazy"> </div>
+            <figcaption class="content figure-caption">
+              <p> <strong>Blur variation through event-window duration.</strong> Using the same sharp image with event
+                streams of different lengths (&times;0.25, &times;1.0, and &times;2.0), the displayed output varies from
+                less to more elongated blur as the window grows. This provides an empirical augmentation axis rather
+                than calibrated control of physical blur extent. </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <!-- End Key Results -->
+
+    <!-- Downstream Impact -->
+    <section class="section" id="downstream-impact">
+      <div class="container is-max-desktop">
+
+        <h2 class="title is-3 has-text-centered">
+          Downstream Deblurring
+        </h2>
+
+        <p class="content has-text-centered results-intro">
+          We train deblurring models on target data augmented with blur synthesized by each method. ReBlurED improves
+          both PSNR and SSIM over target-only training in all eight in-domain backbone-dataset combinations, and
+          outperforms both target-only training and direct real-source pooling in all four cross-domain settings.
+        </p>
+
+        <h3 class="title is-4 has-text-centered"> In-Domain Reblurring </h3>
+        <div class="impact-table-wrap">
+          <table class="impact-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="t-method">Backbone</th>
+                <th rowspan="2" class="t-method">Training data</th>
+                <th colspan="2" class="t-group t-night">REVD</th>
+                <th colspan="2" class="t-group t-rain">EventAid</th>
+                <th rowspan="2">Avg. &Delta;PSNR</th>
+              </tr>
+              <tr>
+                <th>PSNR</th>
+                <th>SSIM</th>
+                <th>PSNR</th>
+                <th>SSIM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="t-method" rowspan="5">X-Restormer <span class="t-sub">(RGB)</span></td>
+                <td class="t-method">Target only</td>
+                <td>29.10</td><td>0.8927</td><td>31.91</td><td>0.9146</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ RSBlur</td>
+                <td>29.46</td><td>0.8983</td><td>33.28</td><td>0.9184</td><td>+0.865</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ ID-Blau</td>
+                <td>29.42</td><td>0.8966</td><td>31.46</td><td>0.9181</td><td>&minus;0.065</td>
+              </tr>
+              <tr class="t-ours">
+                <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td>
+                <td>29.55</td><td>0.8976</td><td>33.54</td><td>0.9187</td><td>+1.040</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ Full real <span class="t-sub">(reference)</span></td>
+                <td>29.61</td><td>0.8989</td><td>33.18</td><td>0.9138</td><td>+0.890</td>
+              </tr>
+
+              <tr>
+                <td class="t-method" rowspan="5">REDNet <span class="t-sub">(RGB-Event)</span></td>
+                <td class="t-method">Target only</td>
+                <td>29.89</td><td>0.8893</td><td>28.91</td><td>0.9066</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ RSBlur</td>
+                <td>30.17</td><td>0.8923</td><td>29.49</td><td>0.9106</td><td>+0.430</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ ID-Blau</td>
+                <td>29.84</td><td>0.8889</td><td>30.73</td><td>0.9146</td><td>+0.885</td>
+              </tr>
+              <tr class="t-ours">
+                <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td>
+                <td>30.27</td><td>0.8966</td><td>31.52</td><td>0.9152</td><td>+1.495</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ Full real <span class="t-sub">(reference)</span></td>
+                <td>31.90</td><td>0.9207</td><td>31.96</td><td>0.9199</td><td>+2.530</td>
+              </tr>
+
+              <tr>
+                <td class="t-method" rowspan="5">EFNet <span class="t-sub">(RGB-Event)</span></td>
+                <td class="t-method">Target only</td>
+                <td>30.45</td><td>0.9054</td><td>30.94</td><td>0.9118</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ RSBlur</td>
+                <td>30.95</td><td>0.9116</td><td>32.12</td><td>0.9210</td><td>+0.840</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ ID-Blau</td>
+                <td>30.84</td><td>0.9098</td><td>31.25</td><td>0.9223</td><td>+0.350</td>
+              </tr>
+              <tr class="t-ours">
+                <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td>
+                <td>31.17</td><td>0.9151</td><td>32.89</td><td>0.9210</td><td>+1.335</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ Full real <span class="t-sub">(reference)</span></td>
+                <td>31.17</td><td>0.9143</td><td>32.99</td><td>0.9259</td><td>+1.385</td>
+              </tr>
+
+              <tr>
+                <td class="t-method" rowspan="5">MAT <span class="t-sub">(RGB-Event)</span></td>
+                <td class="t-method">Target only</td>
+                <td>30.68</td><td>0.9062</td><td>32.79</td><td>0.9188</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ RSBlur</td>
+                <td>31.67</td><td>0.9176</td><td>33.40</td><td>0.9198</td><td>+0.800</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ ID-Blau</td>
+                <td>31.28</td><td>0.9132</td><td>32.07</td><td>0.9144</td><td>&minus;0.060</td>
+              </tr>
+              <tr class="t-ours">
+                <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td>
+                <td>31.72</td><td>0.9185</td><td>34.13</td><td>0.9204</td><td>+1.190</td>
+              </tr>
+              <tr>
+                <td class="t-method">+ Full real <span class="t-sub">(reference)</span></td>
+                <td>32.12</td><td>0.9227</td><td>33.74</td><td>0.9274</td><td>+1.195</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="content figure-caption">
+          In-domain deblurring on REVD and EventAid. <i>Target only</i> trains on <i>D</i><sup>tgt</sup> alone. The
+          synthetic rows add <i>D</i><sup>src</sup> with its withheld blurry observations replaced by those synthesized
+          by each method, and <i>Full real</i> adds the original real data of <i>D</i><sup>src</sup>. Avg. &Delta;PSNR
+          is the PSNR gain over target-only training averaged over the two datasets.
+        </p>
+
+        <figure class="method-figure">
+          <div class="image"> <img src="static/images/qual_deblur_revd.png"
+              alt="Qualitative comparison of deblurring results on REVD"
+              style="width: 100%; height: auto;" loading="lazy"> </div>
+          <figcaption class="content figure-caption">
+            <p> <strong>Qualitative comparison of deblurring performance on REVD.</strong> (a) Input blurry frame and
+              (b) corresponding event stream. (c) Zoomed-in view of the red box in (a). (d) Ground-truth sharp frame.
+              (e-h) Deblurred results trained with (e) only <i>D</i><sup>tgt</sup>, or additionally with synthetic blur
+              from (f) RSBlur, (g) ID-Blau, and (h) Ours. </p>
+          </figcaption>
+        </figure>
+
+        <div class="method-subsection">
+          <h3 class="title is-4 has-text-centered"> Cross-Domain Reblurring </h3>
+          <div class="impact-table-wrap">
+            <table class="impact-table">
+              <thead>
+                <tr>
+                  <th colspan="4" class="t-group t-night">Target: REVD</th>
+                  <th colspan="4" class="t-group t-rain">Target: EventAid</th>
+                </tr>
+                <tr>
+                  <th>Source</th>
+                  <th class="t-method">Training data</th>
+                  <th>PSNR</th>
+                  <th>SSIM</th>
+                  <th>Source</th>
+                  <th class="t-method">Training data</th>
+                  <th>PSNR</th>
+                  <th>SSIM</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>&ndash;</td><td class="t-method">Target only</td><td>31.17</td><td>0.9143</td>
+                  <td>&ndash;</td><td class="t-method">Target only</td><td>32.99</td><td>0.9259</td>
+                </tr>
+                <tr>
+                  <td rowspan="4">EventAid</td><td class="t-method">+ RSBlur</td><td>31.40</td><td>0.9143</td>
+                  <td rowspan="4">REVD</td><td class="t-method">+ RSBlur</td><td>32.22</td><td>0.9258</td>
+                </tr>
+                <tr>
+                  <td class="t-method">+ ID-Blau</td><td>31.07</td><td>0.9106</td>
+                  <td class="t-method">+ ID-Blau</td><td>32.35</td><td>0.9218</td>
+                </tr>
+                <tr class="t-ours">
+                  <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td><td>31.52</td><td>0.9169</td>
+                  <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td><td>33.21</td><td>0.9269</td>
+                </tr>
+                <tr>
+                  <td class="t-method">+ Real source</td><td>31.09</td><td>0.9104</td>
+                  <td class="t-method">+ Real source</td><td>33.00</td><td>0.9259</td>
+                </tr>
+                <tr>
+                  <td rowspan="4">EVRB</td><td class="t-method">+ RSBlur</td><td>31.19</td><td>0.9120</td>
+                  <td rowspan="4">EVRB</td><td class="t-method">+ RSBlur</td><td>32.50</td><td>0.9224</td>
+                </tr>
+                <tr>
+                  <td class="t-method">+ ID-Blau</td><td>31.14</td><td>0.9120</td>
+                  <td class="t-method">+ ID-Blau</td><td>32.41</td><td>0.9221</td>
+                </tr>
+                <tr class="t-ours">
+                  <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td><td>31.40</td><td>0.9145</td>
+                  <td class="t-method">+ ReBlurED <span class="t-sub">(Ours)</span></td><td>33.61</td><td>0.9270</td>
+                </tr>
+                <tr>
+                  <td class="t-method">+ Real source</td><td>31.23</td><td>0.9116</td>
+                  <td class="t-method">+ Real source</td><td>33.02</td><td>0.9244</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="content figure-caption">
+            Cross-domain training results of EFNet on the target-domain test set. The synthetic rows preserve the
+            external sharp-event pairs and replace their blurry observations with those synthesized by each method,
+            whereas <i>Real source</i> uses the original source blurry observations.
+          </p>
+        </div>
+
+        <div class="method-subsection">
+          <h3 class="title is-4 has-text-centered"> Scaling with Event-Window Variants </h3>
+          <div class="impact-table-wrap">
+            <table class="impact-table">
+              <thead>
+                <tr>
+                  <th class="t-method">Blur for <i>D&#771;</i><sup>src</sup></th>
+                  <th>&times;2</th>
+                  <th>&times;3</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="t-method">RSBlur</td><td>30.95</td><td>30.78</td>
+                </tr>
+                <tr>
+                  <td class="t-method">ID-Blau</td><td>30.84</td><td>30.91</td>
+                </tr>
+                <tr class="t-ours">
+                  <td class="t-method">ReBlurED <span class="t-sub">(Ours)</span></td><td>31.17</td><td>31.32</td>
+                </tr>
+                <tr>
+                  <td class="t-method">Real blur <span class="t-sub">(reference)</span></td><td>31.17</td><td>&ndash;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="content figure-caption">
+            Data-scaling results of EFNet on REVD in PSNR, where &times;<i>n</i> denotes the training-set size relative
+            to <i>D</i><sup>tgt</sup> (target only, &times;1: 30.45). ReBlurED synthesizes one (&times;2) or two
+            (&times;3) blurry observations per source sharp image, using a different event window for the second. The
+            real-blur reference is available only at &times;2 because each source sharp image has one real blurry
+            observation.
+          </p>
+        </div>
+      </div>
+    </section>
+    <!-- End Downstream Impact -->
+
+    <!--BibTex citation -->
+    <section class="section" id="BibTeX">
+      <div class="container is-max-desktop content">
+        <div class="bibtex-header">
+          <h2 class="title">BibTeX</h2>
+          <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+            <i class="fas fa-copy"></i>
+            <span class="copy-text">Copy</span>
+          </button>
+        </div>
+        <pre id="bibtex-code"><code>@inproceedings{jeong2027scaling,
+  title     = {Scaling Event-Based Deblurring Supervision via Event-Guided Reblurring},
+  author    = {Jeong, Yuhwan and Cho, Hoonhee and Yoon, Kuk-Jin},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027}
+}</code></pre>
+      </div>
+    </section>
+    <!--End BibTex citation -->
   </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template"
+                target="_blank">Academic Project Page Template</a> which was adopted from the <a
+                href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in
+              the footer. <br> This website is licensed under a <a rel="license"
+                href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+                Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>
