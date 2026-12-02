@@ -54,13 +54,13 @@
                 <span class="author-block">
                   <a href="https://chohoonhee.github.io/hoonheecho/" target="_blank">Hoonhee Cho</a><sup>*</sup>,</span>
                 <span class="author-block">
-                  <a href="https://vi.kaist.ac.kr/pages/faculty" target="_blank">Kuk-Jin Yoon</a></span>
+                  <a href="https://vi.kaist.ac.kr/pages/faculty" target="_blank">Kuk-Jin Yoon</a><sup>&dagger;</sup></span>
               </div>
 
               <div class="is-size-5 publication-authors">
                 <span class="author-block">KAIST, <a href="https://vi.kaist.ac.kr/" target="_blank">Visual Intelligence
                     Lab</a><br>AAAI 2027</span>
-                <span class="eql-cntrb"><small><br><sup>*</sup>Indicates Equal Contribution</small></span>
+                <span class="eql-cntrb"><small><br><sup>*</sup>Indicates Equal Contribution&nbsp;&nbsp;&nbsp;<sup>&dagger;</sup>Corresponding Author</small></span>
               </div>
 
               <div class="column has-text-centered">
@@ -187,11 +187,11 @@
 
         <p class="content has-text-centered results-intro">
           ReBlurED learns target-domain blur from real triplets and conditions it directly on events, producing
-          spatially varying blur that closely matches the real blurry observations.
+          spatially varying blur that better matches real blur than the evaluated synthesis baselines.
         </p>
 
         <figure class="method-figure">
-          <div class="image"> <img src="static/images/qual_blur_revd.png"
+          <div class="image"> <img src="static/images/qual_blur_revd.jpg"
               alt="Qualitative comparison of blur synthesis results on REVD"
               style="width: 100%; height: auto;" loading="lazy"> </div>
           <figcaption class="content figure-caption">
@@ -244,7 +244,7 @@
         </p>
 
         <figure class="method-figure">
-          <div class="image"> <img src="static/images/qual_blur_eventaid.png"
+          <div class="image"> <img src="static/images/qual_blur_eventaid.jpg"
               alt="Qualitative comparison of blur synthesis results on EventAid"
               style="width: 100%; height: auto;" loading="lazy"> </div>
           <figcaption class="content figure-caption">
@@ -257,7 +257,7 @@
         <div class="method-subsection">
           <h3 class="title is-4 has-text-centered"> Blur Variation via Event-Window Duration </h3>
           <figure class="method-figure">
-            <div class="image"> <img src="static/images/event_window.png"
+            <div class="image"> <img src="static/images/event_window.jpg"
                 alt="Blur synthesized from the same sharp image with event windows of different lengths"
                 style="width: 100%; height: auto;" loading="lazy"> </div>
             <figcaption class="content figure-caption">
@@ -403,7 +403,7 @@
         </p>
 
         <figure class="method-figure">
-          <div class="image"> <img src="static/images/qual_deblur_revd.png"
+          <div class="image"> <img src="static/images/qual_deblur_revd.jpg"
               alt="Qualitative comparison of deblurring results on REVD"
               style="width: 100%; height: auto;" loading="lazy"> </div>
           <figcaption class="content figure-caption">
@@ -413,6 +413,42 @@
               from (f) RSBlur, (g) ID-Blau, and (h) Ours. </p>
           </figcaption>
         </figure>
+
+        <div class="method-subsection">
+          <h3 class="title is-4 has-text-centered"> Scaling with Event-Window Variants </h3>
+          <div class="impact-table-wrap">
+            <table class="impact-table">
+              <thead>
+                <tr>
+                  <th class="t-method">Blur for <i>D&#771;</i><sup>src</sup></th>
+                  <th>&times;2</th>
+                  <th>&times;3</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="t-method">RSBlur</td><td>30.95</td><td>30.78</td>
+                </tr>
+                <tr>
+                  <td class="t-method">ID-Blau</td><td>30.84</td><td>30.91</td>
+                </tr>
+                <tr class="t-ours">
+                  <td class="t-method">ReBlurED <span class="t-sub">(Ours)</span></td><td>31.17</td><td>31.32</td>
+                </tr>
+                <tr>
+                  <td class="t-method">Real blur <span class="t-sub">(reference)</span></td><td>31.17</td><td>&ndash;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="content figure-caption">
+            Data-scaling results of EFNet on REVD in PSNR, where &times;<i>n</i> denotes the training-set size relative
+            to <i>D</i><sup>tgt</sup> (target only, &times;1: 30.45). ReBlurED synthesizes one (&times;2) or two
+            (&times;3) blurry observations per source sharp image, using a different event window for the second. The
+            real-blur reference is available only at &times;2 because each source sharp image has one real blurry
+            observation.
+          </p>
+        </div>
 
         <div class="method-subsection">
           <h3 class="title is-4 has-text-centered"> Cross-Domain Reblurring </h3>
@@ -478,42 +514,6 @@
             Cross-domain training results of EFNet on the target-domain test set. The synthetic rows preserve the
             external sharp-event pairs and replace their blurry observations with those synthesized by each method,
             whereas <i>Real source</i> uses the original source blurry observations.
-          </p>
-        </div>
-
-        <div class="method-subsection">
-          <h3 class="title is-4 has-text-centered"> Scaling with Event-Window Variants </h3>
-          <div class="impact-table-wrap">
-            <table class="impact-table">
-              <thead>
-                <tr>
-                  <th class="t-method">Blur for <i>D&#771;</i><sup>src</sup></th>
-                  <th>&times;2</th>
-                  <th>&times;3</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="t-method">RSBlur</td><td>30.95</td><td>30.78</td>
-                </tr>
-                <tr>
-                  <td class="t-method">ID-Blau</td><td>30.84</td><td>30.91</td>
-                </tr>
-                <tr class="t-ours">
-                  <td class="t-method">ReBlurED <span class="t-sub">(Ours)</span></td><td>31.17</td><td>31.32</td>
-                </tr>
-                <tr>
-                  <td class="t-method">Real blur <span class="t-sub">(reference)</span></td><td>31.17</td><td>&ndash;</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="content figure-caption">
-            Data-scaling results of EFNet on REVD in PSNR, where &times;<i>n</i> denotes the training-set size relative
-            to <i>D</i><sup>tgt</sup> (target only, &times;1: 30.45). ReBlurED synthesizes one (&times;2) or two
-            (&times;3) blurry observations per source sharp image, using a different event window for the second. The
-            real-blur reference is available only at &times;2 because each source sharp image has one real blurry
-            observation.
           </p>
         </div>
       </div>
